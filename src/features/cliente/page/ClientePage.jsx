@@ -4,10 +4,11 @@ import CrudActions from "../../../shared/components/CrudActions";
 import Footer from "../../../shared/components/Footer";
 import Menu from "../../../shared/components/Menu";
 import NewButton from "../../../shared/components/NewButton";
+import FilterButton from "../../../shared/components/FilterButton";
 import { formatarData } from "../../../shared/util/dateUtils";
 import { toast } from "react-toastify";
 import { buscarPorId, listar, remover } from "../../../shared/services/crudService";
-import { MAPPING_CONTROLLER_CLIENTE } from "../service/clienteService";
+import { filtrar, MAPPING_CONTROLLER_CLIENTE } from "../service/clienteService";
 import { useNavigate } from "react-router-dom";
 
 export default function ClientePage() {
@@ -23,6 +24,10 @@ export default function ClientePage() {
         dataNascimento: ""
     });
 
+    const [menuFiltro, setMenuFiltro] = useState();
+    const [nome, setNome] = useState();
+    const [cpf, setCpf] = useState();
+
    useEffect(() => {
        carregar();
    }, []);
@@ -36,7 +41,42 @@ export default function ClientePage() {
        setLista(data);
    }
 
-   function editar(id) {}
+    function handleMenuFiltro() {
+
+        if (menuFiltro === true) {
+            setMenuFiltro(false);
+        } else {
+            setMenuFiltro(true);
+        }
+    }
+
+    function handleChangeNome(value) {
+
+        filtrarClientes(value, cpf);
+    }
+
+    function handleChangeCpf(value) {
+
+        filtrarClientes(nome, value);
+    }
+
+    async function filtrarClientes(nomeParam, cpfParam) {
+
+        let formData = new FormData();
+
+        if (nomeParam !== undefined) {
+            setNome(nomeParam)
+            formData.append('nome', nomeParam);
+        }
+
+        if (cpfParam !== undefined) {
+            setCpf(cpfParam)
+            formData.append('cpf', cpfParam);
+        }
+
+        const data = await filtrar(formData);
+        setLista(data);
+    }
 
     async function confirmarRemover(id) {
         if (!confirm("Deseja realmente excluir este cliente?")) {
@@ -93,8 +133,50 @@ export default function ClientePage() {
                        <h1 className="text-3xl font-bold text-gray-800">
                            Clientes
                        </h1>
-                       <NewButton destino="/cliente-form" />
+                       <div className="flex items-center gap-2">
+                           <FilterButton onClick={() => handleMenuFiltro()} />
+                           <NewButton destino="/cliente-form" />
+                       </div>
                    </div>
+
+                   { menuFiltro ?
+
+                       <div className="overflow-x-auto" style={{padding: '30px'}}>
+
+                           <div className="flex w-full" >
+                               <div className="card rounded-box grid grow p-8" style={{padding: '10px'}}>
+
+                                   <fieldset className="fieldset w-full">
+                                       <label className="fieldset-legend" htmlFor="nome">Nome</label>
+                                       <input
+                                           type="text"
+                                           id="nome"
+                                           className="input input-bordered w-full"
+                                           value={nome}
+                                           onChange={e => handleChangeNome(e.target.value)}
+                                       />
+                                   </fieldset>
+
+                               </div>
+                               <div className="card rounded-box grid grow p-8" style={{padding: '10px'}}>
+
+                                   <fieldset className="fieldset w-full">
+                                       <label className="fieldset-legend" htmlFor="cpf">CPF</label>
+                                       <input
+                                           type="text"
+                                           id="cpf"
+                                           className="input input-bordered w-full"
+                                           value={cpf}
+                                           onChange={e => handleChangeCpf(e.target.value)}
+                                       />
+                                   </fieldset>
+
+                               </div>
+                           </div>
+
+                       </div>
+
+                   :""}
                    <div className="divider divider-info" />
                    <div className="overflow-x-auto" style={{marginTop: '30px'}}>
                        <table className="table table-zebra">

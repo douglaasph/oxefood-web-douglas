@@ -9,11 +9,14 @@ import { buscarPorId, listar, remover } from "../../../shared/services/crudServi
 import { filtrar, MAPPING_CONTROLLER_PRODUTO } from "../service/produtoService";
 import FilterButton from "../../../shared/components/FilterButton";
 import { MAPPING_CONTROLLER_CATEGORIA_PRODUTO } from "../../categoriaproduto/service/categoriaProdutoService";
+import { useNavigate } from "react-router-dom";
 
 export default function ProdutoPage() {
     const [lista, setLista] = useState([]);
+    const navigate = useNavigate();
     const [produto, setProduto] = useState({
         id: null,
+        categoria: "",
         codigo: "",
         titulo: "",
         descricao: "",
@@ -40,7 +43,9 @@ export default function ProdutoPage() {
         setListaCategoriaProduto(listaCategoriaProduto);
     }
 
-    function editar(id) {}
+    function editar(id) {
+        navigate(`/produto-form/${id}`);
+    }
 
     async function confirmarRemover(id) {
         if (!confirm("Deseja realmente excluir este produto?")) {
@@ -66,6 +71,7 @@ export default function ProdutoPage() {
 
             setProduto({
                 id: data.id,
+                categoria: data.categoria ?? "",
                 codigo: data.codigo ?? "",
                 titulo: data.titulo ?? "",
                 descricao: data.descricao ?? "",
@@ -197,12 +203,10 @@ export default function ProdutoPage() {
                             <thead>
                                 <tr style={{ textAlign: "center" }}>
                                     <th>Produto</th>
+                                    <th>Categoria</th>
                                     <th>Código</th>
                                     <th>Título</th>
-                                    <th>Descrição</th>
                                     <th>Valor Unitário</th>
-                                    <th>Tempo de Entrega Mínimo</th>
-                                    <th>Tempo de Entrega Máximo</th>
                                     <th>Ações</th>
                                 </tr>
                             </thead>
@@ -216,11 +220,10 @@ export default function ProdutoPage() {
                                                 className="w-40 h-40 object-contain border border-gray-300 rounded-lg p-2"
                                             />
                                         </td>
-                                        <td style={{ width: "50%" }}>{produto.codigo}</td>
+                                        <td style={{ textAlign: "center" }}>{produto.categoria.descricao}</td>
+                                        <td style={{ textAlign: "center" }}>{produto.codigo}</td>
                                         <td style={{ textAlign: "center" }}>{produto.titulo}</td>
-                                        <td style={{ textAlign: "center" }}>{produto.descricao}</td>
-                                        <td style={{ textAlign: "center" }}>{produto.tempoEntregaMinimo}</td>
-                                        <td style={{ textAlign: "center" }}>{produto.tempoEntregaMaximo}</td>
+                                        <td style={{ textAlign: "center" }}>{produto.valorUnitario}</td>
                                         <td style={{ textAlign: "center" }}>
                                             <CrudActions
                                                 onDetail={() => detalhar(produto.id)}

@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import BackButton from "../../../shared/components/BackButton";
 import Breadcrumbs from "../../../shared/components/Breadcrumbs";
 import Footer from "../../../shared/components/Footer";
 import Menu from "../../../shared/components/Menu";
 import SaveButton from "../../../shared/components/SaveButton";
-import { cadastrar } from "../../../shared/services/crudService";
+import { atualizar, buscarPorId, cadastrar, listar } from "../../../shared/services/crudService";
+import { MAPPING_CONTROLLER_CATEGORIA_PRODUTO } from "../../categoriaproduto/service/categoriaProdutoService";
 import { MAPPING_CONTROLLER_PRODUTO, saveImage } from "../service/produtoService";
 
 export default function ProdutoForm() {
@@ -15,36 +17,57 @@ export default function ProdutoForm() {
     const [imagem, setImagem] = useState(null);
     const [preview, setPreview] = useState(null);
     const [produto, setProduto] = useState({
+        id: null,
+        idCategoria: "",
         codigo: "",
         titulo: "",
         descricao: "",
-        valorUnitario: 0.0,
-        tempoEntregaMinimo: 0,
-        tempoEntregaMaximo: 0
+        valorUnitario: "",
+        tempoEntregaMinimo: "",
+        tempoEntregaMaximo: "",
+        imagem: ""
     });
 
+    useEffect(() => {
+        carregarCategorias();
+
+        if (idProduto) {
+            carregarProduto();
+        }
+    }, [idProduto]);
+
+    async function carregarCategorias() {
+        try {
+            const data = await listar(MAPPING_CONTROLLER_CATEGORIA_PRODUTO);
+            setListaCategoria(data);
+        } catch (erro) {
+            console.log(erro);
+            toast.error("Erro ao carregar as categorias de produto.");
+        }
+    }
+
     async function salvar() {
-            
-    try {
-                if (idProduto) {
-                        await atualizar(MAPPING_CONTROLLER_PRODUTO, produto);
-                        toast.success("Produto alterado com sucesso!");
-                
-                        if (imagem) {
-                        atualizaImagem(idProduto);
-    }
 
-                } else {
-                        const produtoCadastrado = await cadastrar(MAPPING_CONTROLLER_PRODUTO, produto);
-                        toast.success("Produto cadastrado com sucesso!");
+        try {
 
-                        atualizaImagem(produtoCadastrado.id);
+            if (idProduto) {
+                await atualizar(MAPPING_CONTROLLER_PRODUTO, produto);
+                toast.success("Produto alterado com sucesso!");
+
+                if (imagem) {
+                    atualizaImagem(idProduto);
                 }
-            } catch (erro) {
-                toast.error("Erro ao salvar o produto.");
-            }
-    }
 
+            } else {
+                const produtoCadastrado = await cadastrar(MAPPING_CONTROLLER_PRODUTO, produto);
+                toast.success("Produto cadastrado com sucesso!");
+
+                atualizaImagem(produtoCadastrado.id);
+            }
+        } catch (erro) {
+            toast.error("Erro ao salvar o produto.");
+        }
+    }
 
     async function carregarProduto() {
 
@@ -110,7 +133,7 @@ export default function ProdutoForm() {
 
             <Breadcrumbs items={[
                 { label: "Produto" },
-                { label: "Cadastrar" }
+                { label: idProduto ? "Alterar" : "Cadastrar" }
             ]} />
 
             <div
@@ -132,7 +155,7 @@ export default function ProdutoForm() {
                         }}
                     >
                         <h1 className="text-3xl font-bold text-gray-800">
-                            Novo Produto
+                            {idProduto ? "Alterar Produto" : "Novo Produto"}
                         </h1>
                     </div>
 
@@ -143,6 +166,35 @@ export default function ProdutoForm() {
                         style={{ padding: "30px" }}
                     >
                         <form>
+
+                            {/* CATEGORIA */}
+                            <div className="flex w-full">
+                                <div
+                                    className="card rounded-box grid grow p-8"
+                                    style={{ padding: "30px" }}
+                                >
+                                    <fieldset className="fieldset w-full">
+                                        <legend className="fieldset-legend">Categoria</legend>
+                                        <select
+                                            className="select w-full"
+                                            value={produto.idCategoria}
+                                            onChange={(e) =>
+                                                setProduto({
+                                                    ...produto,
+                                                    idCategoria: e.target.value
+                                                })
+                                            }
+                                        >
+                                            <option value="">Selecione ...</option>
+                                            {listaCategoria.map((categoria) => (
+                                                <option key={categoria.id} value={categoria.id}>
+                                                    {categoria.descricao}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </fieldset>
+                                </div>
+                            </div>
 
                             {/* CÓDIGO + TÍTULO */}
                             <div className="flex w-full">

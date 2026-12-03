@@ -44,6 +44,14 @@ export default function Menu() {
                     </ul>
                 </div>
 
+                <button popoverTarget="menu-categorias"> <strong> Categoria </strong> </button>
+                <div id="menu-categorias" popover="auto">
+                    <ul className="menu">
+                        <li><a href="/categoriaproduto">Listar</a></li>
+                        <li><a href="/categoriaproduto-form">Cadastrar</a></li>
+                    </ul>
+                </div>
+
                 <button popoverTarget="menu-empresas"> <strong> Empresa </strong> </button>
                 <div id="menu-empresas" popover="auto">
                     <ul className="menu">

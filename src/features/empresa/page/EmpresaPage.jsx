@@ -7,10 +7,12 @@ import NewButton from "../../../shared/components/NewButton";
 import { toast } from "react-toastify";
 import { buscarPorId, listar, remover } from "../../../shared/services/crudService";
 import { MAPPING_CONTROLLER_EMPRESA } from "../service/empresaService";
+import { useNavigate } from "react-router-dom";
 
 export default function EmpresaPage() {
 
     const [lista, setLista] = useState([]);
+    const navigate = useNavigate();
     const [empresa, setEmpresa] = useState({
         id: null,
         site: "",
@@ -31,14 +33,10 @@ export default function EmpresaPage() {
        setLista(data);
    }
 
-   function editar(id) {}
+   function editar(id) {
+       navigate(`/empresa-form/${id}`);
+   }
 
-   async function confirmarRemover(id) {
-       if (confirm("Deseja realmente excluir esta empresa?")) {
-           console.log(id);
-       }
-    }
-    
     async function confirmarRemover(id) {
 
         if (!confirm("Deseja realmente excluir esta empresa?")) {
@@ -105,6 +103,7 @@ export default function EmpresaPage() {
                        <table className="table table-zebra">
                            <thead>
                                <tr style={{textAlign: 'center'}}>
+                                   <th>Logo</th>
                                    <th>Site</th>
                                    <th>CNPJ</th>
                                    <th>Inscrição Estadual</th>
@@ -118,7 +117,14 @@ export default function EmpresaPage() {
                            <tbody>
                                {lista.map(empresa => (
                                    <tr key={empresa.id}>
-                                       <td style={{width: '50%'}}>{empresa.site}</td>
+                                       <td style={{textAlign: 'center'}}>
+                                           <img
+                                               src={`/imagens_cadastradas/${empresa.logo}`}
+                                               alt="Logo da empresa"
+                                               className="w-40 h-40 object-contain border border-gray-300 rounded-lg p-2"
+                                           />
+                                       </td>
+                                       <td style={{textAlign: 'center'}}>{empresa.site}</td>
                                        <td style={{textAlign: 'center'}}>{empresa.cnpj}</td>
                                        <td style={{ textAlign: 'center' }}>{empresa.inscricaoEstadual}</td>
                                        <td style={{ textAlign: 'center' }}>{empresa.nomeEmpresarial}</td>

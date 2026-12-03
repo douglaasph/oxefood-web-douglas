@@ -1,4 +1,5 @@
 import { api } from "../../../shared/services/api";
+import axios from "axios";
 
 export const TOKEN_SESSION_ATTRIBUTE_NAME = 'token'
 export const EXPIRATION_SESSION_ATTRIBUTE_NAME = 'expiration'

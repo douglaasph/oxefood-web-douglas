@@ -6,7 +6,7 @@ import Breadcrumbs from "../../../shared/components/Breadcrumbs";
 import Footer from "../../../shared/components/Footer";
 import Menu from "../../../shared/components/Menu";
 import SaveButton from "../../../shared/components/SaveButton";
-import { cadastrar } from "../../../shared/services/crudService";
+import { atualizar, buscarPorId, cadastrar } from "../../../shared/services/crudService";
 import { MAPPING_CONTROLLER_CLIENTE } from "../../cliente/service/clienteService";
 import { useParams } from "react-router-dom";
 
@@ -14,7 +14,9 @@ export default function ClienteForm() {
     const { idCliente } = useParams();
 
     const [cliente, setCliente] = useState({
-        id: "",
+        id: null,
+        email: "",
+        password: "",
         nome: "",
         cpf: "",
         foneCelular: "",
@@ -39,6 +41,8 @@ export default function ClienteForm() {
 
            setCliente({
                id: data.id,
+               email: data.usuario?.username ?? "",
+               password: "",
                nome: data.nome ?? "",
                cpf: data.cpf ?? "",
                foneCelular: data.foneCelular ?? "",
@@ -99,6 +103,42 @@ export default function ClienteForm() {
 
                     <div className="overflow-x-auto" style={{padding: '30px'}}>
                         <form>
+
+                            <div className="flex w-full" >
+                                <div className="card rounded-box grid grow p-8" style={{padding: '30px'}}>
+
+                                    <fieldset className="fieldset w-full">
+                                        <label className="fieldset-legend" htmlFor="email">E-mail</label>
+                                        <input
+                                            type="email"
+                                            id="email"
+                                            className="input input-bordered w-full"
+                                            value={cliente.email}
+                                            onChange={(e) =>
+                                                setCliente({ ...cliente, email: e.target.value })
+                                            }
+                                        />
+                                    </fieldset>
+
+                                </div>
+
+                                <div className="card rounded-box grid grow p-8" style={{padding: '30px'}}>
+
+                                    <fieldset className="fieldset w-full">
+                                        <label className="fieldset-legend" htmlFor="password">Senha</label>
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            className="input input-bordered w-full"
+                                            value={cliente.password}
+                                            onChange={(e) =>
+                                                setCliente({ ...cliente, password: e.target.value })
+                                            }
+                                        />
+                                    </fieldset>
+
+                                </div>
+                            </div>
 
                             <div className="flex w-full" >
                                 <div className="card rounded-box grid grow p-8" style={{padding: '30px'}}>
