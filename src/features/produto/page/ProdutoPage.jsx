@@ -196,6 +196,7 @@ export default function ProdutoPage() {
                         <table className="table table-zebra">
                             <thead>
                                 <tr style={{ textAlign: "center" }}>
+                                    <th>Produto</th>
                                     <th>Código</th>
                                     <th>Título</th>
                                     <th>Descrição</th>
@@ -208,6 +209,13 @@ export default function ProdutoPage() {
                             <tbody>
                                 {lista.map(produto => (
                                     <tr key={produto.id}>
+                                        <td style={{textAlign: 'center'}}> 
+                                            <img
+                                                src={`/imagens_cadastradas/${produto.imagem}`}
+                                                alt="Imagem do produto"
+                                                className="w-40 h-40 object-contain border border-gray-300 rounded-lg p-2"
+                                            />
+                                        </td>
                                         <td style={{ width: "50%" }}>{produto.codigo}</td>
                                         <td style={{ textAlign: "center" }}>{produto.titulo}</td>
                                         <td style={{ textAlign: "center" }}>{produto.descricao}</td>
